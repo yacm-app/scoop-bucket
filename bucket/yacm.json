@@ -1,0 +1,42 @@
+{
+    "version": "1.2.0",
+    "description": "SSH, telnet and serial connection manager for network engineers",
+    "homepage": "https://yacm.app",
+    "license": "GPL-3.0-or-later",
+    "architecture": {
+        "64bit": {
+            "url": "https://github.com/yacm-app/yacm/releases/download/v1.2.0/yacm-1.2.0-windows-x64.zip",
+            "hash": "fa2e49d9c1b3319c1549d7fd87eb1e5462f59e1415acd6ee64dcd23a85af3936",
+            "extract_dir": "yacm-1.2.0-windows-x64"
+        },
+        "arm64": {
+            "url": "https://github.com/yacm-app/yacm/releases/download/v1.2.0/yacm-1.2.0-windows-arm64.zip",
+            "hash": "bf4714eae3ecb43176bac59ffbaaadb0bd0e2e1c637d0d1e355bc8a2914b2bd0",
+            "extract_dir": "yacm-1.2.0-windows-arm64"
+        }
+    },
+    "shortcuts": [
+        [
+            "YACM.exe",
+            "YACM"
+        ]
+    ],
+    "checkver": {
+        "github": "https://github.com/yacm-app/yacm"
+    },
+    "autoupdate": {
+        "architecture": {
+            "64bit": {
+                "url": "https://github.com/yacm-app/yacm/releases/download/v$version/yacm-$version-windows-x64.zip",
+                "extract_dir": "yacm-$version-windows-x64"
+            },
+            "arm64": {
+                "url": "https://github.com/yacm-app/yacm/releases/download/v$version/yacm-$version-windows-arm64.zip",
+                "extract_dir": "yacm-$version-windows-arm64"
+            }
+        },
+        "hash": {
+            "url": "$baseurl/SHA256SUMS.txt"
+        }
+    }
+}

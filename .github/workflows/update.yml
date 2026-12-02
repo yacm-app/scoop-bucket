@@ -1,0 +1,86 @@
+name: Update manifest
+
+# Moves bucket/yacm.json to the latest YACM release: version, URLs and the
+# SHA-256 of the Windows zips, taken from the release's checksums and checked
+# against its build provenance. Runs every three hours and from Actions >
+# Update manifest > Run workflow; does nothing while the manifest is current.
+
+on:
+  schedule:
+    - cron: '17 */3 * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: update-manifest
+  cancel-in-progress: false
+
+env:
+  SOURCE_REPO: yacm-app/yacm
+
+jobs:
+  update:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      attestations: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Latest release
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag=$(gh release view --repo "$SOURCE_REPO" --json tagName -q .tagName)
+          version=${tag#v}
+          current=$(jq -r .version bucket/yacm.json)
+          echo "version=$version" >>"$GITHUB_OUTPUT"
+          if [ "$version" = "$current" ]; then
+            echo "The manifest is at $current already."
+          else
+            echo "update=true" >>"$GITHUB_OUTPUT"
+            echo "Moving the manifest from $current to $version."
+          fi
+
+      - name: Download and verify the zips
+        if: steps.check.outputs.update == 'true'
+        id: zips
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.check.outputs.version }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/dl" && cd "$RUNNER_TEMP/dl"
+          gh release download "v$VERSION" --repo "$SOURCE_REPO" \
+            --pattern "yacm-$VERSION-windows-x64.zip" \
+            --pattern "yacm-$VERSION-windows-arm64.zip" --pattern SHA256SUMS.txt
+          sha256sum --check --ignore-missing SHA256SUMS.txt
+          for arch in x64 arm64; do
+            zip="yacm-$VERSION-windows-$arch.zip"
+            gh attestation verify "$zip" --repo "$SOURCE_REPO" \
+              --signer-workflow "$SOURCE_REPO/.github/workflows/release.yml" ||
+              { echo "::error::$zip: no build provenance from the YACM release workflow"; exit 1; }
+            echo "$arch=$(sha256sum "$zip" | cut -d' ' -f1)" >>"$GITHUB_OUTPUT"
+          done
+
+      - name: Update and push the manifest
+        if: steps.check.outputs.update == 'true'
+        env:
+          VERSION: ${{ steps.check.outputs.version }}
+          X64: ${{ steps.zips.outputs.x64 }}
+          ARM64: ${{ steps.zips.outputs.arm64 }}
+        run: |
+          base="https://github.com/$SOURCE_REPO/releases/download/v$VERSION"
+          jq --indent 4 --arg v "$VERSION" --arg b "$base" --arg x "$X64" --arg a "$ARM64" '
+            .version = $v
+            | .architecture["64bit"] = {url: "\($b)/yacm-\($v)-windows-x64.zip", hash: $x, extract_dir: "yacm-\($v)-windows-x64"}
+            | .architecture.arm64 = {url: "\($b)/yacm-\($v)-windows-arm64.zip", hash: $a, extract_dir: "yacm-\($v)-windows-arm64"}
+          ' bucket/yacm.json >"$RUNNER_TEMP/yacm.json"
+          mv "$RUNNER_TEMP/yacm.json" bucket/yacm.json
+          git diff --stat
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "yacm $VERSION"
+          git push
