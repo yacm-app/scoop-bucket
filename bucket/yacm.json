@@ -1,18 +1,18 @@
 {
-    "version": "1.3.0",
+    "version": "1.3.1",
     "description": "SSH, telnet and serial connection manager for network engineers",
     "homepage": "https://yacm.app",
     "license": "GPL-3.0-or-later",
     "architecture": {
         "64bit": {
-            "url": "https://github.com/yacm-app/yacm/releases/download/v1.3.0/yacm-1.3.0-windows-x64.zip",
-            "hash": "21ea2a22f461dacfa8132e95a7f305c9445ab45ddfa4f06dc71f4513fad6b6dc",
-            "extract_dir": "yacm-1.3.0-windows-x64"
+            "url": "https://github.com/yacm-app/yacm/releases/download/v1.3.1/yacm-1.3.1-windows-x64.zip",
+            "hash": "1316a6313f7773b5a0d655142a6a38465f5ea5c7b0635dc62c8a483ad8836793",
+            "extract_dir": "yacm-1.3.1-windows-x64"
         },
         "arm64": {
-            "url": "https://github.com/yacm-app/yacm/releases/download/v1.3.0/yacm-1.3.0-windows-arm64.zip",
-            "hash": "989c17ade39a6cc8fe629bbb8b66a8a67ea21805a37e49e0c6de99267fc24277",
-            "extract_dir": "yacm-1.3.0-windows-arm64"
+            "url": "https://github.com/yacm-app/yacm/releases/download/v1.3.1/yacm-1.3.1-windows-arm64.zip",
+            "hash": "6ba71dcc6c9b037f3998f9fb7dd7ffe103257bcbcd5ebf6cd86c6949bfe6b55b",
+            "extract_dir": "yacm-1.3.1-windows-arm64"
         }
     },
     "shortcuts": [
